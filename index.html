@@ -33,6 +33,12 @@ h1{font-size:clamp(44px,min(16.4vw,8.1svh),72px);line-height:.98}
 .aba{bottom:26px}
 .aba p{font-size:23px;font-weight:800;line-height:1.25;margin-bottom:16px}
 
+.aba .btn{width:calc(100% - 66px)}
+#mus{position:fixed;z-index:9;bottom:26px;right:max(24px,calc(50vw - 216px));width:54px;height:54px;border:0;border-radius:50%;background:#fff;color:var(--rojo);box-shadow:0 4px 14px #0006;cursor:pointer;display:grid;place-items:center;transition:opacity .25s,visibility .25s}
+#mus i{display:block;width:18px;height:22px;background:currentColor;clip-path:polygon(12% 0,100% 50%,12% 100%)}
+#mus[aria-pressed=true] i{clip-path:polygon(0 0,36% 0,36% 100%,64% 100%,64% 0,100% 0,100% 100%,0 100%)}
+#mus.no{opacity:0;visibility:hidden}
+.tema{text-align:center;margin-top:34px}.tema p{font-size:17px;margin-top:10px;background:#fff;display:inline-block;padding:4px 12px}
 .cuenta{background:var(--rojo);color:#fff}
 .reloj{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:26px 0 24px}
 .reloj .num{font-size:clamp(34px,11vw,48px);display:block}
@@ -40,7 +46,7 @@ h1{font-size:clamp(44px,min(16.4vw,8.1svh),72px);line-height:.98}
 .gran{font-size:25px;color:var(--sol)}
 
 .nota{background:var(--sol) var(--tela) 0 0/128px;padding:60px 20px}
-.nota div{background:#fff;padding:30px 24px;box-shadow:0 14px 30px #5a3c0040;transform:rotate(-1.4deg)}
+.nota div:not(.x){background:#fff;padding:30px 24px;box-shadow:0 14px 30px #5a3c0040;transform:rotate(-1.4deg)}
 .nota img{display:block;width:94%;margin:0 auto -26px;transform:rotate(2.2deg);box-shadow:0 14px 30px #5a3c0055}.nota div{position:relative}.nota p{font-size:20px;margin-top:14px}
 
 dl{margin:22px 0 26px}dt{font-size:16px}dd{margin:0 0 18px;font-size:22px;font-weight:800;line-height:1.25}dd small{display:block;font-size:18px;font-weight:400;line-height:1.45;margin-top:4px}
@@ -102,7 +108,8 @@ footer{background:var(--verde);color:#fff;text-align:center;font-size:16px;paddi
 <p class="gran" id="juegue">¡Que comience el juego!</p></section>
 
 <section class="nota"><img src="img/foto.webp" alt="Mónica sentada en un banco del jardín, con vestido celeste floreado y collar de perlas, como en una foto de los años 60"><div><h2>Traigan comida y bebida</h2>
-<p>Yo no tengo dinero para ofrecerles nada por mi situación económica, y porque el año pasado me cansé cocinándoles para todos 🤣</p></div></section>
+<p>Yo no tengo dinero para ofrecerles nada por mi situación económica, y porque el año pasado me cansé cocinándoles para todos 🤣</p></div>
+<div class="tema x"><a class="btn" id="tema" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=gQmpeunHhiM">Poné la canción de la fiesta</a><p>«Oh, Pretty Woman», de Roy Orbison. Se abre en YouTube.</p></div></section>
 
 <section><h2>En mi casa</h2>
 <dl><dt>Cuándo</dt><dd>Sábado 9 de enero<br>desde las 16:00</dd>
@@ -137,6 +144,7 @@ footer{background:var(--verde);color:#fff;text-align:center;font-size:16px;paddi
 <section class="fin"><p class="gran">¡Los espero!</p></section>
 <footer>Invitación diseñada por Grafipedia<br><a href="https://grafipediasalta.github.io" target="_blank" rel="noopener">grafipediasalta.github.io</a><br>Imágenes: Magnific</footer>
 </main>
+<button id="mus" aria-pressed="false" aria-label="Música"><i></i></button><audio id="au" src="musica.mp3" loop preload="none"></audio>
 <script>{
 const TEL='5493874027300'; // WhatsApp de Mónica
 const $=i=>document.getElementById(i);
@@ -179,6 +187,12 @@ $('nombre').oninput=pinta;
 $('menos').onclick=()=>{n=Math.max(1,n-1);pinta()};$('mas').onclick=()=>{n=Math.min(20,n+1);pinta()};
 $('copia').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(mensaje())}catch{ok=false}
  $('copia').textContent=ok?'¡Copiado!':'No se pudo copiar. Mantené apretado el texto.';setTimeout(()=>$('copia').textContent='Copiar el mensaje',2500)};
+const au=$('au'),mus=$('mus'),hero=document.querySelector('.hero');let enHero=true;
+const boton=()=>{const s=!au.paused;mus.setAttribute('aria-pressed',s);mus.classList.toggle('no',!enHero&&!s)};
+mus.onclick=()=>{au.paused?au.play().catch(boton):au.pause()};au.onplay=au.onpause=au.onerror=boton;
+$('tema').onclick=()=>au.pause();
+const ojo=new IntersectionObserver(e=>{enHero=e[0].isIntersecting;boton()},{threshold:.15});ojo.observe(hero);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)au.pause()});
 function tic(){const f=FECHA-Date.now(),q=Math.max(0,Math.floor(f/1000)),d=Math.floor(q/86400);
  $('d').textContent=d;$('h').textContent=Math.floor(q/3600)%24;$('m').textContent=Math.floor(q/60)%60;$('s').textContent=q%60;
  $('faltan').textContent=f<-864e5/2?'¡Gracias por venir!':f<=0?'¡Hoy es el gran día!':d>1?`Tienen ${d}\u00a0días para organizarse`:d===1?'Tienen un día para organizarse':'¡Quedan horas para organizarse!'}
